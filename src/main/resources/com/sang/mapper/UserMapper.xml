@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace：必须和Mapper接口全类名一致 -->
+<mapper namespace="com.sang.mapper.UserMapper">
+
+    <resultMap id="UserResultMap" type="User">
+        <result column="gendear" property="gender"/>
+    </resultMap>
+
+    <!-- 查询：id=接口方法名，resultType=实体类全类名 -->
+    <select id="selectAll" resultMap="UserResultMap">
+        SELECT * FROM tb_user ;
+    </select>
+
+    <select id="selectById" resultMap="UserResultMap">
+        SELECT * FROM tb_user WHERE id = #{id}
+    </select>
+
+    <!-- 普通条件查询-->
+    <!--<select id="selectByCondition" resultMap="UserResultMap">
+        SELECT * FROM tb_user
+        WHERE
+            username LIKE #{username}
+            AND
+            gendear LIKE #{gender}
+            AND
+            age = #{age}
+
+    </select>-->
+
+    <!--动态条件查询-->
+    <!--<select id="selectByCondition" resultMap="UserResultMap">
+        SELECT * FROM tb_user
+        <where>
+            <if test="username != null and username != ''">
+                AND username LIKE #{username}
+            </if>
+            <if test="gendear != null and gender != ''">
+                AND gender LIKE #{gender}
+            </if>
+            <if test="age != null">
+                AND age = #{age}
+            </if>
+        </where>
+    </select>-->
+
+    <!--单条件（互斥）查询-->
+    <select id="selectByCondition" resultMap="UserResultMap">
+        SELECT * FROM tb_user
+        <where>
+            <if test="keyword != null and keyword != '' and value != null and value !=''">
+                <choose>
+                    <when test="keyword.equals('username')">
+                        username LIKE CONCAT('%',#{value},'%')
+                    </when>
+
+                    <when test="keyword.equals('age') and value.matches('\\d+')">
+                        age = #{value,jdbcType=INTEGER}
+                    </when>
+
+                    <otherwise>
+                        1=2
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </select>
+
+    <!--普通插入-->
+    <insert id="add">
+        INSERT INTO tb_user
+        (age,username,password,gendear)
+        VALUES
+        (#{age},#{username},#{password},#{gender});
+    </insert>
+
+    <!--主键返回插入-->
+    <insert id="addOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tb_user
+        (age,username,password,gendear)
+        VALUES
+        (#{age},#{username},#{password},#{gender});
+    </insert>
+
+    <!--修改动态字段-->
+    <update id="update">
+        UPDATE tb_user
+        <set>
+            <if test="username != null and username != ''">
+                username = #{username},
+            </if>
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            <if test="age != null and age != ''">
+                age = #{age}
+            </if>
+        </set>
+        <where>
+            id = #{id}
+        </where>
+    </update>
+
+    <!--批量删除-->
+    <delete id="remove">
+        DELETE FROM tb_user
+        WHERE id IN
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>
