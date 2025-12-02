@@ -33,7 +33,7 @@ public class Practice1 {
             //遍历
             for (File file : files) {
                 //判断*2
-                if (file.isFile() && file.getName().endsWith(".avi")) {
+                if (file.isFile() && file.getName().endsWith(".circ")) {
                     System.out.println(file);
                 } else{
                     findAVI(file);
